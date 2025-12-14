@@ -1,0 +1,49 @@
+digraph MEV_Strategy {
+  // Graph attributes
+  rankdir="LR";
+  bgcolor="#1a1a2e";
+  fontname="Helvetica";
+  fontcolor="white";
+  pad="0.5";
+  label="jit-liquidity\nJIT Liquidity для получения комиссий на DEX";
+  labelloc="t";
+  fontsize="20";
+
+  // Default node attributes
+  node [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560"];
+
+  // States
+  _watching [shape="box", style="rounded,filled", fillcolor="#0f3460", fontcolor="white", fontname="Helvetica", penwidth="3", color="#00ff88", label=":watching"];
+  _detected [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":detected"];
+  _adding [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":adding"];
+  _active [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":active"];
+  _removing [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":removing"];
+  _complete [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":complete"];
+  _aborted [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":aborted"];
+
+  // Initial state marker
+  __start__ [shape=point, width=0.2, color="#00ff88"];
+  __start__ -> _watching [color="#00ff88", penwidth=2];
+
+  // Transitions
+  _watching -> _detected [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":large-swap-pending"];
+  _detected -> _adding [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":pool-selected\n[guard]"];
+  _detected -> _watching [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":not-profitable"];
+  _adding -> _active [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":liquidity-added"];
+  _adding -> _aborted [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":tx-failed"];
+  _active -> _removing [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":target-swap-executed"];
+  _active -> _removing [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":timeout"];
+  _removing -> _complete [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":liquidity-removed"];
+  _removing -> _aborted [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":removal-failed"];
+  _complete -> _watching [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":reset"];
+  _aborted -> _watching [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":reset"];
+
+  // Ignored transitions
+  _watching -> _watching [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":small-swap\n⚠️ ignored"];
+  _complete -> _complete [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":swap-detected\n⚠️ ignored"];
+  _aborted -> _aborted [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":swap-detected\n⚠️ ignored"];
+
+  // Impossible transitions
+  _watching -> _watching [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":remove-liquidity\n❌ Нет активной позиции"];
+  _adding -> _adding [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":remove-liquidity\n❌ Ликвидность ещё не добавлена"];
+}

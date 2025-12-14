@@ -1,0 +1,43 @@
+digraph MEV_Strategy {
+  // Graph attributes
+  rankdir="LR";
+  bgcolor="#1a1a2e";
+  fontname="Helvetica";
+  fontcolor="white";
+  pad="0.5";
+  label="cross-dex-arbitrage\nАрбитраж между DEX (Uniswap <-> Sushiswap)";
+  labelloc="t";
+  fontsize="20";
+
+  // Default node attributes
+  node [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560"];
+
+  // States
+  _scanning [shape="box", style="rounded,filled", fillcolor="#0f3460", fontcolor="white", fontname="Helvetica", penwidth="3", color="#00ff88", label=":scanning"];
+  _opportunity [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":opportunity"];
+  _buying [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":buying"];
+  _selling [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":selling"];
+  _settled [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":settled"];
+  _error [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":error"];
+
+  // Initial state marker
+  __start__ [shape=point, width=0.2, color="#00ff88"];
+  __start__ -> _scanning [color="#00ff88", penwidth=2];
+
+  // Transitions
+  _scanning -> _opportunity [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":price-divergence"];
+  _opportunity -> _buying [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":execute\n[guard]"];
+  _opportunity -> _scanning [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":spread-too-small"];
+  _buying -> _selling [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":buy-confirmed"];
+  _buying -> _error [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":buy-failed"];
+  _selling -> _settled [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":sell-confirmed"];
+  _selling -> _error [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":sell-failed"];
+  _settled -> _scanning [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":continue"];
+  _error -> _scanning [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":recover"];
+
+  // Ignored transitions
+  _scanning -> _scanning [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":same-price\n⚠️ ignored"];
+
+  // Impossible transitions
+  _selling -> _selling [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":new-arb\n❌ Завершите текущий арбитраж"];
+}

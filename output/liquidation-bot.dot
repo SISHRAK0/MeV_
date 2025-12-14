@@ -1,0 +1,49 @@
+digraph MEV_Strategy {
+  // Graph attributes
+  rankdir="LR";
+  bgcolor="#1a1a2e";
+  fontname="Helvetica";
+  fontcolor="white";
+  pad="0.5";
+  label="liquidation-bot\nБот ликвидации для Aave/Compound";
+  labelloc="t";
+  fontsize="20";
+
+  // Default node attributes
+  node [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560"];
+
+  // States
+  _monitoring [shape="box", style="rounded,filled", fillcolor="#0f3460", fontcolor="white", fontname="Helvetica", penwidth="3", color="#00ff88", label=":monitoring"];
+  _evaluating [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":evaluating"];
+  _preparing [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":preparing"];
+  _executing [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":executing"];
+  _success [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":success"];
+  _failed [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":failed"];
+
+  // Initial state marker
+  __start__ [shape=point, width=0.2, color="#00ff88"];
+  __start__ -> _monitoring [color="#00ff88", penwidth=2];
+
+  // Transitions
+  _monitoring -> _evaluating [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":position-found"];
+  _monitoring -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":block-update"];
+  _evaluating -> _preparing [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":critical-hf\n[guard]"];
+  _evaluating -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":safe-position"];
+  _evaluating -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":already-liquidated"];
+  _preparing -> _executing [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":profitable\n[guard]"];
+  _preparing -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":not-profitable"];
+  _preparing -> _executing [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":flash-loan-ready"];
+  _executing -> _success [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":tx-confirmed"];
+  _executing -> _failed [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":tx-reverted"];
+  _executing -> _failed [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":frontrun-detected"];
+  _success -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":continue"];
+  _failed -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":retry"];
+
+  // Ignored transitions
+  _monitoring -> _monitoring [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":small-position\n⚠️ ignored"];
+  _monitoring -> _monitoring [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":whitelisted-address\n⚠️ ignored"];
+
+  // Impossible transitions
+  _executing -> _executing [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":new-position\n❌ Нельзя начать новую ликвидацию во время выполнения"];
+  _monitoring -> _monitoring [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":tx-confirmed\n❌ Нет активной транзакции"];
+}

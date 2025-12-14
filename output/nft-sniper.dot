@@ -1,0 +1,51 @@
+digraph MEV_Strategy {
+  // Graph attributes
+  rankdir="LR";
+  bgcolor="#1a1a2e";
+  fontname="Helvetica";
+  fontcolor="white";
+  pad="0.5";
+  label="nft-sniper\nСнайпер для NFT mint/listing";
+  labelloc="t";
+  fontsize="20";
+
+  // Default node attributes
+  node [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560"];
+
+  // States
+  _idle [shape="box", style="rounded,filled", fillcolor="#0f3460", fontcolor="white", fontname="Helvetica", penwidth="3", color="#00ff88", label=":idle"];
+  _monitoring [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":monitoring"];
+  _evaluating [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":evaluating"];
+  _bidding [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":bidding"];
+  _pending [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":pending"];
+  _won [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":won"];
+  _lost [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":lost"];
+  _timeout-state [shape="box", style="rounded,filled", fillcolor="#16213e", fontcolor="white", fontname="Helvetica", penwidth="2", color="#e94560", label=":timeout-state"];
+
+  // Initial state marker
+  __start__ [shape=point, width=0.2, color="#00ff88"];
+  __start__ -> _idle [color="#00ff88", penwidth=2];
+
+  // Transitions
+  _idle -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":start-monitoring"];
+  _monitoring -> _evaluating [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":new-listing"];
+  _monitoring -> _evaluating [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":mint-started"];
+  _evaluating -> _bidding [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":good-deal"];
+  _evaluating -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":overpriced"];
+  _bidding -> _pending [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":bid-submitted"];
+  _bidding -> _evaluating [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":outbid"];
+  _pending -> _won [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":won"];
+  _pending -> _lost [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":lost"];
+  _pending -> _timeout-state [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":timed-out"];
+  _won -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":continue"];
+  _lost -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":continue"];
+  _timeout-state -> _monitoring [color="#4ecdc4", fontcolor="#4ecdc4", fontname="Helvetica", penwidth="1.5", label=":continue"];
+
+  // Ignored transitions
+  _idle -> _idle [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":new-listing\n⚠️ ignored"];
+  _evaluating -> _evaluating [color="#feca57", fontcolor="#feca57", style="dashed", penwidth="1", label=":unrelated-collection\n⚠️ ignored"];
+
+  // Impossible transitions
+  _idle -> _idle [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":bid\n❌ Мониторинг не запущен"];
+  _won -> _won [color="#ff6b6b", fontcolor="#ff6b6b", style="dotted", penwidth="2", arrowhead="tee", label=":bid\n❌ Уже выиграли этот NFT"];
+}

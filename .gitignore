@@ -1,0 +1,21 @@
+# Clojure
+.cpcache/
+.nrepl-port
+*.class
+*.jar
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Output files (can be regenerated)
+output/*.png
+output/*.svg
+
+# OS
+.DS_Store
+Thumbs.db
+
